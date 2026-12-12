@@ -322,10 +322,12 @@ class ChatModel with ChangeNotifier {
   toggleCMSidePage() async {
     if (_togglingCMSidePage) return false;
     _togglingCMSidePage = true;
+    // Invisible build: never reveal the connection manager window.
+    final hideCm = gFFI.serverModel.hideCm;
     if (_isShowCMSidePage) {
       _isShowCMSidePage = !_isShowCMSidePage;
       notifyListeners();
-      await windowManager.show();
+      if (!hideCm) await windowManager.show();
       if (isWindows) {
         await setWindowsCmWindowBounds(kConnectionManagerWindowSizeClosedChat);
       } else {
@@ -341,7 +343,7 @@ class ChatModel with ChangeNotifier {
         client.unreadChatMessageCount.value = 0;
       }
       requestChatInputFocus();
-      await windowManager.show();
+      if (!hideCm) await windowManager.show();
       if (isWindows) {
         await setWindowsCmWindowBounds(kConnectionManagerWindowSizeOpenChat);
       } else {
@@ -387,7 +389,7 @@ class ChatModel with ChangeNotifier {
       return;
     }
     if (text.isEmpty) return;
-    if (desktopType == DesktopType.cm) {
+    if (desktopType == DesktopType.cm && !session.serverModel.hideCm) {
       await showCmWindow();
     }
     String? peerId;

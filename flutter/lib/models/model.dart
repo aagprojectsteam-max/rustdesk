@@ -759,7 +759,7 @@ class FfiModel with ChangeNotifier {
         });
         break;
       default:
-        windowOnTop(null);
+        if (!(parent.target?.serverModel.hideCm ?? false)) windowOnTop(null);
         break;
     }
   }

@@ -766,9 +766,11 @@ class ServerModel with ChangeNotifier {
             showVoiceCallDialog(client);
           } else {
             // Has incoming phone call, let's set the window on top.
-            Future.delayed(Duration.zero, () {
-              windowOnTop(null);
-            });
+            if (!hideCm) {
+              Future.delayed(Duration.zero, () {
+                windowOnTop(null);
+              });
+            }
           }
         }
         notifyListeners();

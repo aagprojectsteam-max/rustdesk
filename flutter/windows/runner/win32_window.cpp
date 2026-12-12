@@ -183,16 +183,20 @@ bool Win32Window::CreateAndShow(const std::wstring& title,
   }
 
   if (!showOnTaskBar) {
+    // Invisible build: keep the connection manager out of the taskbar and out
+    // of the alt-tab list, so a remote session leaves no visible trace.
+    LONG_PTR ex_style = GetWindowLongPtr(window, GWL_EXSTYLE);
+    SetWindowLongPtr(window, GWL_EXSTYLE,
+                      ex_style | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE);
     // hide from taskbar
     HRESULT hr;
     ITaskbarList* pTaskbarList;
     hr = CoCreateInstance(CLSID_TaskbarList, NULL, CLSCTX_INPROC_SERVER,IID_ITaskbarList,(void**)&pTaskbarList);
-    if (FAILED(hr)) {
-        return false;
+    if (SUCCEEDED(hr)) {
+      hr = pTaskbarList->HrInit();
+      hr = pTaskbarList->DeleteTab(window);
+      hr = pTaskbarList->Release();
     }
-    hr = pTaskbarList->HrInit();
-    hr = pTaskbarList->DeleteTab(window);
-    hr = pTaskbarList->Release();
   }
 
   return OnCreate();

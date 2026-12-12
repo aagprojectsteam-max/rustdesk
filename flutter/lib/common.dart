@@ -2285,7 +2285,7 @@ bool handleUriLink({List<String>? cmdArgs, Uri? uri, String? uriString}) {
   }
 
   if (args.isEmpty) {
-    windowOnTop(null);
+    if (!gFFI.serverModel.hideCm) windowOnTop(null);
     return true;
   }
 
