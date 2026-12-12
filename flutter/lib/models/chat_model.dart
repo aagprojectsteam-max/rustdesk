@@ -431,7 +431,9 @@ class ChatModel with ChangeNotifier {
           // not minisized: add count
           if (await WindowController.fromWindowId(stateGlobal.windowId)
               .isMinimized()) {
-            windowOnTop(stateGlobal.windowId);
+            if (!session.serverModel.hideCm) {
+              windowOnTop(stateGlobal.windowId);
+            }
             if (notSelected) {
               tabController.jumpTo(index);
             }
@@ -450,7 +452,9 @@ class ChatModel with ChangeNotifier {
         return;
       }
       if (isDesktop) {
-        windowOnTop(null);
+        if (!session.serverModel.hideCm) {
+          windowOnTop(null);
+        }
         // disable auto jumpTo other tab when hasFocus, and mark unread message
         final currentSelectedTab =
             session.serverModel.tabController.state.value.selectedTabInfo;
